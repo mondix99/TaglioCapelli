@@ -500,10 +500,10 @@
                                 <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                                 <prototypes>
                                     <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="none" indentationWidth="10" reuseIdentifier="BookingCell" rowHeight="-1" id="booking-cell-id" customClass="CustomerBookingCell" customModule="TaglioCapelli" customModuleProvider="target">
-                                        <rect key="frame" x="0.0" y="50" width="393" height="54"/>
+                                        <rect key="frame" x="0.0" y="50" width="393" height="200"/>
                                         <autoresizingMask key="autoresizingMask"/>
                                         <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="booking-cell-id" id="cell-content">
-                                            <rect key="frame" x="0.0" y="0.0" width="393" height="54"/>
+                                            <rect key="frame" x="0.0" y="0.0" width="393" height="200"/>
                                             <autoresizingMask key="autoresizingMask"/>
                                             <subviews>
                                                 <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="booking-card-view">
@@ -2181,6 +2181,7 @@
                                                         </subviews>
                                                         <constraints>
                                                             <constraint firstAttribute="bottom" secondItem="yrw-BB-XRu" secondAttribute="bottom" constant="24" id="603-a6-sYK"/>
+                                                            <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="PbF-2o-Tb1" secondAttribute="trailing" constant="20" symbolic="YES" id="P1X-ej-Nyj"/>
                                                             <constraint firstItem="PbF-2o-Tb1" firstAttribute="leading" secondItem="mkB-Wm-9rK" secondAttribute="leading" id="PbF-lead-fix"/>
                                                             <constraint firstAttribute="trailing" secondItem="yrw-BB-XRu" secondAttribute="trailing" id="Y9l-d6-9rb"/>
                                                             <constraint firstItem="yrw-BB-XRu" firstAttribute="leading" secondItem="mkB-Wm-9rK" secondAttribute="leading" id="fJu-GX-qTc"/>
@@ -2267,6 +2268,7 @@
                                                         <constraints>
                                                             <constraint firstItem="f6V-5d-r3s" firstAttribute="top" secondItem="YcR-8X-FBD" secondAttribute="top" id="0B6-nt-KJA"/>
                                                             <constraint firstItem="oRH-gX-yiV" firstAttribute="leading" secondItem="YcR-8X-FBD" secondAttribute="leading" id="4ki-Ob-hmE"/>
+                                                            <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="f6V-5d-r3s" secondAttribute="trailing" constant="20" symbolic="YES" id="DAK-hT-BT9"/>
                                                             <constraint firstAttribute="trailing" secondItem="oRH-gX-yiV" secondAttribute="trailing" id="PBR-Dt-FVq"/>
                                                             <constraint firstItem="f6V-5d-r3s" firstAttribute="leading" secondItem="YcR-8X-FBD" secondAttribute="leading" id="f6V-lead-fix"/>
                                                             <constraint firstAttribute="bottom" secondItem="oRH-gX-yiV" secondAttribute="bottom" constant="24" id="hDv-8z-Jbs"/>
@@ -2344,20 +2346,26 @@
                                                                                                 <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="2" translatesAutoresizingMaskIntoConstraints="NO" id="0G9-Xn-AFn">
                                                                                                     <rect key="frame" x="76" y="16" width="245" height="58"/>
                                                                                                     <subviews>
-                                                                                                        <label opaque="NO" contentMode="left" ambiguous="YES" text="John Doe" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="FBm-Iq-2h7" userLabel="Customer Name">
+                                                                                                        <label opaque="NO" contentMode="left" text="John Doe" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="FBm-Iq-2h7" userLabel="Customer Name">
                                                                                                             <rect key="frame" x="0.0" y="0.0" width="245" height="26.333333333333332"/>
                                                                                                             <fontDescription key="fontDescription" type="boldSystem" pointSize="16"/>
                                                                                                             <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                                                             <nil key="highlightedColor"/>
                                                                                                         </label>
-                                                                                                        <label opaque="NO" contentMode="left" ambiguous="YES" text="Appointment" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="JST-Ut-YXq" userLabel="Subtitle">
+                                                                                                        <label opaque="NO" contentMode="left" text="Appointment" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="JST-Ut-YXq" userLabel="Subtitle">
                                                                                                             <rect key="frame" x="0.0" y="28.333333333333332" width="245" height="14.333333333333332"/>
+                                                                                                            <constraints>
+                                                                                                                <constraint firstAttribute="height" constant="14.333333333333332" id="yNB-xo-TkG"/>
+                                                                                                            </constraints>
                                                                                                             <fontDescription key="fontDescription" type="system" pointSize="12"/>
                                                                                                             <color key="textColor" red="0.60392156860000001" green="0.57647058819999997" blue="0.55294117649999996" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                                                                                             <nil key="highlightedColor"/>
                                                                                                         </label>
-                                                                                                        <label opaque="NO" contentMode="left" ambiguous="YES" text="Today 2:30 PM" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="qYl-rI-vaj" userLabel="Time">
+                                                                                                        <label opaque="NO" contentMode="left" text="Today 2:30 PM" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="qYl-rI-vaj" userLabel="Time">
                                                                                                             <rect key="frame" x="0.0" y="44.666666666666671" width="245" height="13.333333333333336"/>
+                                                                                                            <constraints>
+                                                                                                                <constraint firstAttribute="height" constant="13.333333333333336" id="DPP-dY-Za4"/>
+                                                                                                            </constraints>
                                                                                                             <fontDescription key="fontDescription" type="system" weight="medium" pointSize="11"/>
                                                                                                             <color key="textColor" red="0.78823529410000004" green="0.66274509800000003" blue="0.38431372549999998" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                                                                                             <nil key="highlightedColor"/>
@@ -2532,7 +2540,7 @@
                 <navigationController id="oTV-wA-E9a" sceneMemberID="viewController">
                     <tabBarItem key="tabBarItem" title="Bookings" image="calendar" catalog="system" id="sxM-dq-77P"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="Amf-24-OZ5">
-                        <rect key="frame" x="0.0" y="118" width="393" height="54"/>
+                        <rect key="frame" x="0.0" y="59" width="393" height="54"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                     </navigationBar>
                     <connections>
@@ -2625,7 +2633,7 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="QRZ-ay-tFX">
-                                <rect key="frame" x="16" y="180" width="361" height="44"/>
+                                <rect key="frame" x="16" y="121" width="361" height="44"/>
                                 <subviews>
                                     <segmentedControl opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="top" segmentControlStyle="plain" selectedSegmentIndex="0" translatesAutoresizingMaskIntoConstraints="NO" id="Qty-Bx-CSo">
                                         <rect key="frame" x="4" y="4" width="353" height="37"/>
@@ -2656,13 +2664,13 @@
                                 </userDefinedRuntimeAttributes>
                             </view>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Prototype Cells" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="8Lr-eL-5on">
-                                <rect key="frame" x="16.000000000000007" y="240" width="116.66666666666669" height="20.333333333333314"/>
+                                <rect key="frame" x="16.000000000000007" y="181" width="116.66666666666669" height="20.333333333333343"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="17"/>
                                 <color key="textColor" name="AccentGold"/>
                                 <nil key="highlightedColor"/>
                             </label>
                             <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="none" rowHeight="-1" estimatedRowHeight="180" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="-1" sectionFooterHeight="-1" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="dWE-et-QAo">
-                                <rect key="frame" x="0.0" y="268.33333333333326" width="393" height="466.66666666666674"/>
+                                <rect key="frame" x="0.0" y="209.33333333333331" width="393" height="608.66666666666674"/>
                                 <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                                 <prototypes>
                                     <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="none" indentationWidth="10" reuseIdentifier="BookingsCell" rowHeight="220" id="KZx-ki-Veu" customClass="BarberBookingsCell" customModule="TaglioCapelli" customModuleProvider="target">
@@ -3169,7 +3177,7 @@
         </scene>
     </scenes>
     <inferredMetricsTieBreakers>
-        <segue reference="F2M-5T-No8"/>
+        <segue reference="eRb-Z1-Bfr"/>
     </inferredMetricsTieBreakers>
     <resources>
         <image name="calendar" catalog="system" width="128" height="107"/>
@@ -3217,49 +3225,49 @@
             <color white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
         <systemColor name="secondaryLabelColor">
-            <color red="0.23529411764705882" green="0.23529411764705882" blue="0.2627450980392157" alpha="0.59999999999999998" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.23529411759999999" green="0.23529411759999999" blue="0.26274509800000001" alpha="0.59999999999999998" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
         <systemColor name="secondarySystemBackgroundColor">
-            <color red="0.94901960784313721" green="0.94901960784313721" blue="0.96862745098039216" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.94901960780000005" green="0.94901960780000005" blue="0.96862745100000003" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
         <systemColor name="secondarySystemGroupedBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
         <systemColor name="separatorColor">
-            <color red="0.23529411764705882" green="0.23529411764705882" blue="0.2627450980392157" alpha="0.12" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.23529411759999999" green="0.23529411759999999" blue="0.26274509800000001" alpha="0.12" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
         <systemColor name="systemBlueColor">
-            <color red="0.0" green="0.53333333333333333" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.0" green="0.53333333329999999" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
         <systemColor name="systemGray4Color">
-            <color red="0.81960784313725488" green="0.81960784313725488" blue="0.83921568627450982" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.81960784310000001" green="0.81960784310000001" blue="0.83921568629999999" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
         <systemColor name="systemGrayColor">
-            <color red="0.55686274509803924" green="0.55686274509803924" blue="0.57647058823529407" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.5568627451" green="0.5568627451" blue="0.57647058819999997" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
         <systemColor name="systemGreenColor">
-            <color red="0.20392156862745098" green="0.7803921568627451" blue="0.34901960784313724" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.20392156859999999" green="0.78039215689999997" blue="0.34901960780000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
         <systemColor name="systemGroupedBackgroundColor">
-            <color red="0.94901960784313721" green="0.94901960784313721" blue="0.96862745098039216" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.94901960780000005" green="0.94901960780000005" blue="0.96862745100000003" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
         <systemColor name="systemIndigoColor">
-            <color red="0.38039215686274508" green="0.33333333333333331" blue="0.96078431372549022" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.3803921569" green="0.33333333329999998" blue="0.96078431369999995" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
         <systemColor name="systemOrangeColor">
-            <color red="1" green="0.55294117647058827" blue="0.15686274509803921" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="1" green="0.55294117649999996" blue="0.15686274510000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
         <systemColor name="systemRedColor">
-            <color red="1" green="0.2196078431372549" blue="0.23529411764705882" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="1" green="0.21960784310000001" blue="0.23529411759999999" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
         <systemColor name="tertiaryLabelColor">
-            <color red="0.23529411764705882" green="0.23529411764705882" blue="0.2627450980392157" alpha="0.29803921568627451" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.23529411759999999" green="0.23529411759999999" blue="0.26274509800000001" alpha="0.29803921570000003" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
         <systemColor name="tertiarySystemGroupedBackgroundColor">
-            <color red="0.94901960784313721" green="0.94901960784313721" blue="0.96862745098039216" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.94901960780000005" green="0.94901960780000005" blue="0.96862745100000003" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
     </resources>
 </document>
