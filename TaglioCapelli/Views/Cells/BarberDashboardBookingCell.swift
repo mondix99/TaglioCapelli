@@ -19,7 +19,6 @@ protocol BarberDashboardBookingCellDelegate: AnyObject {
 final class BarberDashboardBookingCell: UITableViewCell {
 
     // MARK: - IBOutlets
-    // All 6 outlets are connected to the "BarberDashboardCell" prototype in Main.storyboard.
 
     @IBOutlet weak var avatarImageView: UIImageView!
     @IBOutlet weak var customerNameLabel: UILabel!
@@ -27,8 +26,9 @@ final class BarberDashboardBookingCell: UITableViewCell {
     @IBOutlet weak var timeLabel: UILabel!
     @IBOutlet weak var declineButton: UIButton!
     @IBOutlet weak var acceptButton: UIButton!
+    @IBOutlet weak var buttonStackHeightConstraint: NSLayoutConstraint!
 
-    // MARK: - State
+    // MARK: - Properties
 
     weak var delegate: BarberDashboardBookingCellDelegate?
     private var booking: BookingModel?
@@ -38,23 +38,38 @@ final class BarberDashboardBookingCell: UITableViewCell {
     override func awakeFromNib() {
         super.awakeFromNib()
         selectionStyle = .none
+        backgroundColor             = .clear
+        contentView.backgroundColor = .clear
 
-        // avatarImageView is guaranteed non-nil here (injected before awakeFromNib).
+        customerNameLabel.textColor = .label
+        subtitleLabel.textColor     = .secondaryLabel
+        timeLabel.textColor         = .secondaryLabel
+
         avatarImageView.layer.cornerRadius = 24
         avatarImageView.clipsToBounds      = true
         avatarImageView.image              = UIImage(systemName: "person.crop.circle.fill")
         avatarImageView.tintColor          = .secondaryLabel
+        avatarImageView.backgroundColor    = .tertiarySystemFill
+
+        for card in contentView.subviews {
+            card.backgroundColor    = .secondarySystemBackground
+            card.layer.cornerRadius = 12
+        }
     }
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        booking                  = nil
-        customerNameLabel?.text  = nil
-        subtitleLabel?.text      = nil
-        timeLabel?.text          = nil
-        avatarImageView?.image   = UIImage(systemName: "person.crop.circle.fill")
-        declineButton?.isHidden  = false
-        acceptButton?.isHidden   = false
+        booking = nil
+        delegate = nil
+
+        customerNameLabel?.text = nil
+        subtitleLabel?.text     = nil
+        timeLabel?.text         = nil
+        avatarImageView?.image  = UIImage(systemName: "person.crop.circle.fill")
+
+        declineButton?.isHidden = false
+        acceptButton?.isHidden  = false
+        buttonStackHeightConstraint?.constant = 44
     }
 
     // MARK: - Configuration
@@ -62,16 +77,21 @@ final class BarberDashboardBookingCell: UITableViewCell {
     func configure(booking: BookingModel) {
         self.booking = booking
 
+        customerNameLabel.textColor = .label
+        subtitleLabel.textColor     = .secondaryLabel
+        timeLabel.textColor         = .secondaryLabel
+
         customerNameLabel.text = booking.customerName
         subtitleLabel.text     = "Appointment"
         timeLabel.text         = "\(booking.formattedDateDisplay()) · \(booking.time)"
 
-        let isPending          = booking.status == .pending
-        declineButton.isHidden = !isPending
-        acceptButton.isHidden  = !isPending
+        let showsActions = booking.status == .pending && !booking.isPastAppointment
+        declineButton.isHidden = !showsActions
+        acceptButton.isHidden  = !showsActions
+        buttonStackHeightConstraint.constant = showsActions ? 44 : 0
     }
 
-    // MARK: - IBActions
+    // MARK: - Actions
 
     @IBAction func declineTapped(_ sender: UIButton) {
         guard let booking = booking else { return }

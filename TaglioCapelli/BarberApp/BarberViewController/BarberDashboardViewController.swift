@@ -21,14 +21,63 @@ final class BarberDashboardViewController: UIViewController {
     private var allBookings: [BookingModel] = []
     private var bookingsListener: ListenerRegistration?
     private var isShopOpen = true
+    private var dashboardTableHeightConstraint: NSLayoutConstraint?
 
     // MARK: - Lifecycle
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.backgroundColor = .systemBackground
         tableView.delegate = self
         tableView.dataSource = self
         tableView.separatorStyle = .none
+        tableView.backgroundColor = .systemBackground
+        tableView.rowHeight = UITableView.automaticDimension
+        tableView.estimatedRowHeight = 170
+        tableView.isScrollEnabled = false
+
+        dashboardTableHeightConstraint = tableView.constraints.first { $0.firstAttribute == .height }
+        applyReadableTextColors()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let side = profileImageView.frame.height
+        if side > 0 {
+            profileImageView.layer.cornerRadius = side / 2
+        }
+        styleEmbeddedLabels()
+    }
+
+    /// Semantic text colors for dashboard header and summary (dark-mode safe).
+    private func applyReadableTextColors() {
+        nameLabel.textColor     = .label
+        shopLabel.textColor     = .secondaryLabel
+        pendingLabel.textColor  = .label
+        bookingsLabel.textColor = .label
+        photosLabel.textColor   = .label
+    }
+
+    /// Fixes storyboard section titles and quick-action rows that use low-contrast colors.
+    private func styleEmbeddedLabels() {
+        let sectionHeaders = Set(["TODAY SUMMARY", "QUICK ACTIONS", "RECENT REQUESTS"])
+        let actionTitles   = Set(["Shop Settings", "Add Portfolio", "Pending", "Today", "portfolio"])
+        applyLabelColors(in: view, whereTextIn: sectionHeaders, color: .label)
+        applyLabelColors(in: view, whereTextIn: actionTitles, color: .label)
+    }
+
+    private func applyLabelColors(in root: UIView, whereTextIn texts: Set<String>, color: UIColor) {
+        if let label = root as? UILabel, let text = label.text, texts.contains(text) {
+            label.textColor = color
+            if text == text.uppercased(), text.count > 3 {
+                label.numberOfLines = 0
+                label.setContentCompressionResistancePriority(.required, for: .vertical)
+                label.setContentCompressionResistancePriority(.required, for: .horizontal)
+            }
+        }
+        for child in root.subviews {
+            applyLabelColors(in: child, whereTextIn: texts, color: color)
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -45,14 +94,6 @@ final class BarberDashboardViewController: UIViewController {
 
     deinit {
         bookingsListener?.remove()
-    }
-
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        let side = profileImageView.frame.height
-        if side > 0 {
-            profileImageView.layer.cornerRadius = side / 2
-        }
     }
 
     // MARK: - Data Loading
@@ -87,16 +128,18 @@ final class BarberDashboardViewController: UIViewController {
             self?.allBookings = bookings
             self?.refreshSummaryLabels()
             self?.tableView.reloadData()
+            self?.updateDashboardTableHeight()
         }
     }
 
     private func refreshSummaryLabels() {
-        let pending = allBookings.filter { $0.status == .pending }.count
+        // Count only upcoming pending requests (exclude past slots).
+        let pending = allBookings.filter { $0.status == .pending && !$0.isPastAppointment }.count
         let today = allBookings.filter { isTodayBookingDate($0.date) && $0.status == .confirmed }.count
 
         pendingLabel.text = "\(pending)"
         bookingsLabel.text = "\(today)"
-        photosLabel.text = "\(MockData.portfolioPlaceholderCount)"
+        photosLabel.text = "0"
     }
 
     private func isTodayBookingDate(_ dateString: String) -> Bool {
@@ -107,10 +150,18 @@ final class BarberDashboardViewController: UIViewController {
         return Calendar.current.isDateInToday(date)
     }
 
-    /// Latest pending bookings (newest first), limited to two rows on the dashboard.
+    /// Latest upcoming pending bookings, limited to two rows on the dashboard.
     private func dashboardRequests() -> [BookingModel] {
-        let pending = allBookings.filter { $0.status == .pending }
+        let pending = BookingModel.sortedUpcomingAscending(
+            allBookings.filter { $0.status == .pending && !$0.isPastAppointment }
+        )
         return Array(pending.prefix(2))
+    }
+
+    private func updateDashboardTableHeight() {
+        tableView.layoutIfNeeded()
+        let height = tableView.contentSize.height
+        dashboardTableHeightConstraint?.constant = max(height, 0)
     }
 
     // MARK: - IBActions
@@ -155,9 +206,6 @@ extension BarberDashboardViewController: UITableViewDelegate, UITableViewDataSou
         return cell
     }
 
-    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        100
-    }
 }
 
 // MARK: - BarberDashboardBookingCellDelegate

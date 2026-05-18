@@ -8,7 +8,7 @@ import FirebaseFirestore
 
 // MARK: - Barber Bookings Screen
 
-final class BookingsViewController: UIViewController {
+final class BookingsViewController: UIViewController, UITableViewDelegate {
 
     // MARK: - IBOutlets
     // Connected to the "Bookings" scene in Main.storyboard.
@@ -48,23 +48,31 @@ final class BookingsViewController: UIViewController {
     // MARK: - Setup
 
     private func setupUI() {
-        title                    = "Bookings"
-        view.backgroundColor     = .systemBackground
+        title                = "Bookings"
+        view.backgroundColor = .systemBackground
 
+        // Segment titles: readable in light and dark mode.
         segmentedControl.setTitleTextAttributes(
-            [.foregroundColor: UIColor.white],
+            [.foregroundColor: UIColor.secondaryLabel],
             for: .normal
         )
         segmentedControl.setTitleTextAttributes(
-            [.foregroundColor: UIColor.black, .font: UIFont.boldSystemFont(ofSize: 14)],
+            [.foregroundColor: UIColor.label, .font: UIFont.boldSystemFont(ofSize: 14)],
             for: .selected
         )
+        segmentedControl.backgroundColor = .secondarySystemBackground
+        segmentedControl.superview?.backgroundColor = .secondarySystemBackground
 
-        tableView.backgroundColor        = .systemBackground
-        tableView.separatorStyle         = .none
+        headerLabel.textColor = .label
+        headerLabel.font      = UIFont.boldSystemFont(ofSize: 17)
+
+        tableView.backgroundColor              = .systemBackground
+        tableView.separatorStyle               = .none
         tableView.showsVerticalScrollIndicator = false
-        tableView.delegate               = self
-        tableView.dataSource             = self
+        tableView.delegate                     = self
+        tableView.dataSource                   = self
+        tableView.rowHeight                    = UITableView.automaticDimension
+        tableView.estimatedRowHeight           = 180
 
         updateHeaderLabel()
     }
@@ -81,11 +89,29 @@ final class BookingsViewController: UIViewController {
 
     // MARK: - Filtering
 
+    /// Upcoming pending appointments only (not in history yet).
+    private var pendingBookings: [BookingModel] {
+        let upcoming = allBookings.filter { $0.status == .pending && !$0.isPastAppointment }
+        return BookingModel.sortedUpcomingAscending(upcoming)
+    }
+
+    /// Upcoming confirmed appointments only.
+    private var confirmedBookings: [BookingModel] {
+        let upcoming = allBookings.filter { $0.status == .confirmed && !$0.isPastAppointment }
+        return BookingModel.sortedUpcomingAscending(upcoming)
+    }
+
+    /// Past appointments only; badge keeps original status styling in the cell.
+    private var historyBookings: [BookingModel] {
+        let past = allBookings.filter { $0.isPastAppointment }
+        return BookingModel.sortedPastDescending(past)
+    }
+
     private func filterBookings() {
         switch segmentedControl.selectedSegmentIndex {
-        case 0:  filteredBookings = allBookings.filter { $0.status == .pending }
-        case 1:  filteredBookings = allBookings.filter { $0.status == .confirmed }
-        case 2:  filteredBookings = allBookings.filter { $0.status == .rejected }
+        case 0:  filteredBookings = pendingBookings
+        case 1:  filteredBookings = confirmedBookings
+        case 2:  filteredBookings = historyBookings
         default: filteredBookings = allBookings
         }
         tableView.reloadData()
@@ -135,16 +161,6 @@ extension BookingsViewController: UITableViewDataSource {
         cell.delegate = self
 
         return cell
-    }
-}
-
-// MARK: - UITableViewDelegate
-
-extension BookingsViewController: UITableViewDelegate {
-
-    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        let booking = filteredBookings[indexPath.row]
-        return booking.status == .pending ? 220 : 160
     }
 }
 

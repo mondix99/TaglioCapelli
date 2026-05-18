@@ -10,7 +10,11 @@ import FirebaseFirestore
 
 final class BookingsPage: UIViewController {
 
+    // MARK: - IBOutlets
+
     @IBOutlet weak var bookTableView: UITableView!
+
+    // MARK: - Properties
 
     private var bookings: [BookingModel] = []
     private var listener: ListenerRegistration?
@@ -18,13 +22,13 @@ final class BookingsPage: UIViewController {
     private enum Section: Int, CaseIterable {
         case pending = 0
         case confirmed = 1
-        case rejected = 2
+        case history = 2
 
         var title: String {
             switch self {
-            case .pending: return "Pending"
+            case .pending:   return "Pending"
             case .confirmed: return "Confirmed"
-            case .rejected: return "History (Rejected)"
+            case .history:   return "History"
             }
         }
     }
@@ -33,9 +37,13 @@ final class BookingsPage: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        bookTableView.delegate = self
+        bookTableView.delegate   = self
         bookTableView.dataSource = self
         bookTableView.separatorStyle = .none
+        bookTableView.backgroundColor = .systemGroupedBackground
+
+        bookTableView.rowHeight          = UITableView.automaticDimension
+        bookTableView.estimatedRowHeight = 200
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -53,7 +61,7 @@ final class BookingsPage: UIViewController {
         listener?.remove()
     }
 
-    // MARK: - Private
+    // MARK: - Data
 
     private func attachListener() {
         guard let uid = AuthService.shared.currentFirebaseUID() else { return }
@@ -65,14 +73,28 @@ final class BookingsPage: UIViewController {
         }
     }
 
+    // MARK: - Filtering
+
+    private var pendingBookings: [BookingModel] {
+        let upcoming = bookings.filter { $0.status == .pending && !$0.isPastAppointment }
+        return BookingModel.sortedUpcomingAscending(upcoming)
+    }
+
+    private var confirmedBookings: [BookingModel] {
+        let upcoming = bookings.filter { $0.status == .confirmed && !$0.isPastAppointment }
+        return BookingModel.sortedUpcomingAscending(upcoming)
+    }
+
+    private var historyBookings: [BookingModel] {
+        let past = bookings.filter { $0.isPastAppointment }
+        return BookingModel.sortedPastDescending(past)
+    }
+
     private func bookings(for section: Section) -> [BookingModel] {
         switch section {
-        case .pending:
-            return bookings.filter { $0.status == .pending }
-        case .confirmed:
-            return bookings.filter { $0.status == .confirmed }
-        case .rejected:
-            return bookings.filter { $0.status == .rejected }
+        case .pending:   return pendingBookings
+        case .confirmed: return confirmedBookings
+        case .history:   return historyBookings
         }
     }
 
@@ -82,6 +104,8 @@ final class BookingsPage: UIViewController {
         guard indexPath.row < rows.count else { return nil }
         return rows[indexPath.row]
     }
+
+    // MARK: - Actions
 
     private func confirmCancellation(of booking: BookingModel) {
         let alert = UIAlertController(
@@ -101,7 +125,7 @@ final class BookingsPage: UIViewController {
     }
 }
 
-// MARK: - UITableViewDataSource & UITableViewDelegate
+// MARK: - UITableView
 
 extension BookingsPage: UITableViewDataSource, UITableViewDelegate {
 
@@ -131,17 +155,13 @@ extension BookingsPage: UITableViewDataSource, UITableViewDelegate {
         guard let booking = bookingModel(at: indexPath) else {
             return UITableViewCell()
         }
-        cell.configure(booking: booking)
 
+        cell.configure(booking: booking)
         cell.onCancel = { [weak self] in
-            guard let self = self, booking.status == .pending else { return }
+            guard let self = self, booking.status == .pending, !booking.isPastAppointment else { return }
             self.confirmCancellation(of: booking)
         }
 
         return cell
-    }
-
-    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        140
     }
 }

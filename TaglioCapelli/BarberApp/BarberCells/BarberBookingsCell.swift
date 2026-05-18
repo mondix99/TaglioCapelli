@@ -20,12 +20,6 @@ protocol BookingCellDelegate: AnyObject {
 final class BarberBookingsCell: UITableViewCell {
 
     // MARK: - IBOutlets
-    // All 10 outlets are connected to the "BookingsCell" prototype in Main.storyboard.
-    // DO NOT rename these without updating the storyboard connections.
-    // NOTE: We deliberately avoid 'backgroundView' as a property name because
-    //       UITableViewCell already exposes a 'backgroundView: UIView?' property —
-    //       redeclaring it as a non-optional @IBOutlet would cause a KVC crash at
-    //       runtime when UIKit tries to resolve the key path.
 
     @IBOutlet weak var cardView: UIView!
     @IBOutlet weak var logoImageView: UIImageView!
@@ -37,93 +31,77 @@ final class BarberBookingsCell: UITableViewCell {
     @IBOutlet weak var timeLabel: UILabel!
     @IBOutlet weak var rejectButton: UIButton!
     @IBOutlet weak var acceptButton: UIButton!
+    @IBOutlet weak var rejectButtonHeightConstraint: NSLayoutConstraint!
+    @IBOutlet weak var acceptButtonHeightConstraint: NSLayoutConstraint!
 
-    // MARK: - State
+    // MARK: - Properties
 
     weak var delegate: BookingCellDelegate?
     private var currentBooking: BookingModel?
 
-    // MARK: - Colours
-
-    private let accentGold            = UIColor(red: 0.8,  green: 0.678, blue: 0.369, alpha: 1.0)
-    private let pendingBadgeBG        = UIColor(red: 0.4,  green: 0.34,  blue: 0.18,  alpha: 0.5)
-    private let confirmedBadgeBG      = UIColor(red: 0.2,  green: 0.35,  blue: 0.2,   alpha: 0.5)
-    private let confirmedTextColor    = UIColor(red: 0.4,  green: 0.7,   blue: 0.4,   alpha: 1.0)
-    private let rejectedBadgeBG       = UIColor(red: 0.3,  green: 0.3,   blue: 0.3,   alpha: 0.5)
-    private let rejectedTextColor     = UIColor(red: 0.6,  green: 0.6,   blue: 0.6,   alpha: 1.0)
+    private let pendingBadgeText   = UIColor.systemOrange
+    private let pendingBadgeBG     = UIColor.systemOrange.withAlphaComponent(0.2)
+    private let confirmedBadgeText = UIColor.systemGreen
+    private let confirmedBadgeBG   = UIColor.systemGreen.withAlphaComponent(0.2)
+    private let cancelledBadgeText = UIColor.systemRed
+    private let cancelledBadgeBG   = UIColor.systemRed.withAlphaComponent(0.2)
 
     // MARK: - Lifecycle
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        // All @IBOutlets are injected before awakeFromNib is called — safe to configure here.
         setupAppearance()
     }
 
     override func prepareForReuse() {
         super.prepareForReuse()
+
         currentBooking = nil
-        // Use optional chaining here as a safety net in case the cell is ever
-        // dequeued via a fallback path that bypasses the nib.
-        rejectButton?.isHidden  = false
-        acceptButton?.isHidden  = false
-        logoImageView?.image    = nil
+        delegate       = nil
+
         customerNameLabel?.text = nil
         serviceLabel?.text      = nil
         dateLabel?.text         = nil
         timeLabel?.text         = nil
+        statusLabel?.text       = nil
+        logoImageView?.image    = nil
+
+        rejectButton?.isHidden  = false
+        acceptButton?.isHidden  = false
+        rejectButtonHeightConstraint?.constant = 40
+        acceptButtonHeightConstraint?.constant = 40
+
+        resetStatusBadge()
     }
 
-    // MARK: - Private Setup
-
-    private func setupAppearance() {
-        backgroundColor              = .clear
-        contentView.backgroundColor  = .clear
-        selectionStyle               = .none
-
-        logoImageView.layer.cornerRadius = 8
-        logoImageView.clipsToBounds      = true
-    }
-
-    // MARK: - Public Configuration
+    // MARK: - Configuration
 
     func configure(with booking: BookingModel) {
         currentBooking = booking
+
+        customerNameLabel.textColor = .label
+        serviceLabel.textColor      = .secondaryLabel
+        dateLabel.textColor         = .secondaryLabel
+        timeLabel.textColor         = .secondaryLabel
 
         customerNameLabel.text = booking.customerName
         serviceLabel.text      = "Appointment"
         dateLabel.text         = booking.formattedDateDisplay()
         timeLabel.text         = booking.time
 
-        logoImageView.image      = UIImage(systemName: "person.crop.circle")
-        logoImageView.tintColor  = .secondaryLabel
+        logoImageView.image     = UIImage(systemName: "person.crop.circle")
+        logoImageView.tintColor = .secondaryLabel
 
-        configureStatus(booking.status)
+        applyStatusBadge(for: booking.status, title: booking.statusDisplayText())
 
-        let isPending          = booking.status == .pending
-        rejectButton.isHidden  = !isPending
-        acceptButton.isHidden  = !isPending
+        let showsActions = booking.status == .pending && !booking.isPastAppointment
+        rejectButton.isHidden = !showsActions
+        acceptButton.isHidden = !showsActions
+        rejectButtonHeightConstraint.constant = showsActions ? 40 : 0
+        acceptButtonHeightConstraint.constant = showsActions ? 40 : 0
     }
 
-    // MARK: - Private Helpers
-
-    private func configureStatus(_ status: BookingStatus) {
-        statusLabel.text = status.rawValue.capitalized
-
-        switch status {
-        case .pending:
-            statusBadgeView.backgroundColor = pendingBadgeBG
-            statusLabel.textColor           = accentGold
-        case .confirmed:
-            statusBadgeView.backgroundColor = confirmedBadgeBG
-            statusLabel.textColor           = confirmedTextColor
-        case .rejected:
-            statusBadgeView.backgroundColor = rejectedBadgeBG
-            statusLabel.textColor           = rejectedTextColor
-        }
-    }
-
-    // MARK: - IBActions
+    // MARK: - Actions
 
     @IBAction func rejectTapped(_ sender: UIButton) {
         guard let booking = currentBooking else { return }
@@ -133,5 +111,45 @@ final class BarberBookingsCell: UITableViewCell {
     @IBAction func acceptTapped(_ sender: UIButton) {
         guard let booking = currentBooking else { return }
         delegate?.didTapAccept(for: booking)
+    }
+
+    // MARK: - Helpers
+
+    private func setupAppearance() {
+        backgroundColor             = .clear
+        contentView.backgroundColor = .clear
+        selectionStyle              = .none
+
+        cardView.backgroundColor = .secondarySystemBackground
+
+        customerNameLabel.textColor = .label
+        serviceLabel.textColor      = .secondaryLabel
+        dateLabel.textColor         = .secondaryLabel
+        timeLabel.textColor         = .secondaryLabel
+
+        logoImageView.layer.cornerRadius = 8
+        logoImageView.clipsToBounds      = true
+        logoImageView.backgroundColor    = .tertiarySystemFill
+    }
+
+    private func resetStatusBadge() {
+        statusBadgeView.backgroundColor = .clear
+        statusLabel.textColor           = .label
+    }
+
+    private func applyStatusBadge(for status: BookingStatus, title: String) {
+        statusLabel.text = title
+
+        switch status {
+        case .pending:
+            statusBadgeView.backgroundColor = pendingBadgeBG
+            statusLabel.textColor           = pendingBadgeText
+        case .confirmed:
+            statusBadgeView.backgroundColor = confirmedBadgeBG
+            statusLabel.textColor           = confirmedBadgeText
+        case .rejected:
+            statusBadgeView.backgroundColor = cancelledBadgeBG
+            statusLabel.textColor           = cancelledBadgeText
+        }
     }
 }
